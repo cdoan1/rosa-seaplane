@@ -128,6 +128,24 @@ variable "enable_api_custom_domain" {
   default     = false
 }
 
+variable "enable_browser_api_gateway" {
+  description = "Enable the browser/console API Gateway with custom Lambda authorizer (PoC, ROSAENG-77025). Requires browser_api_oidc_issuer_url and browser_api_org_allowlist to be set."
+  type        = bool
+  default     = false
+}
+
+variable "browser_api_oidc_issuer_url" {
+  description = "OIDC issuer URL for browser API JWT validation (RH SSO realm in production, Keycloak realm for dev/testing). Required when enable_browser_api_gateway is true."
+  type        = string
+  default     = ""
+}
+
+variable "browser_api_org_allowlist" {
+  description = "Allowlisted organization IDs for the browser API authorizer. Required (non-empty) when enable_browser_api_gateway is true."
+  type        = list(string)
+  default     = []
+}
+
 variable "enable_sre_tools_gateway" {
   description = "Enable internal ALB for SRE UI tools (Grafana, ArgoCD, Prometheus, Thanos, Loki). Requires environment_domain to be set for DNS/TLS."
   type        = bool
