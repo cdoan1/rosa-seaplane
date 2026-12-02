@@ -126,6 +126,15 @@ regional_cluster:
   # @doc regional_cluster.enable_api_custom_domain Enable API Gateway custom domain and ACM certificate. Off by default; adds ~20 minutes for certificate validation.
   # @used-by regional_cluster.enable_api_custom_domain pipeline-regional-cluster-inputs/terraform.json.j2
   enable_api_custom_domain: true
+  # @doc regional_cluster.enable_browser_api_gateway Enable the browser/console API Gateway with the custom Lambda authorizer (JWT + org allowlist, PoC). Requires browser_api_oidc_issuer_url and a non-empty browser_api_org_allowlist.
+  # @used-by regional_cluster.enable_browser_api_gateway pipeline-regional-cluster-inputs/terraform.json.j2
+  enable_browser_api_gateway: false
+  # @doc regional_cluster.browser_api_oidc_issuer_url OIDC issuer URL for browser API JWT validation (RH SSO realm in production, Keycloak realm for dev/testing). Required when enable_browser_api_gateway is true.
+  # @used-by regional_cluster.browser_api_oidc_issuer_url pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_oidc_issuer_url: ""
+  # @doc regional_cluster.browser_api_org_allowlist Allowlisted organization IDs for the browser API authorizer. Required (non-empty) when enable_browser_api_gateway is true.
+  # @used-by regional_cluster.browser_api_org_allowlist pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_org_allowlist: []
   # @doc regional_cluster.enable_rate_limit_redis Enable ElastiCache Redis for Platform API rate limiting.
   # @used-by regional_cluster.enable_rate_limit_redis pipeline-regional-cluster-inputs/terraform.json.j2
   enable_rate_limit_redis: true

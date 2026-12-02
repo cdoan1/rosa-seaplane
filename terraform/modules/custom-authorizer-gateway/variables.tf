@@ -36,18 +36,14 @@ variable "cluster_name" {
 # Lambda Authorizer Artifact
 # =============================================================================
 
-variable "lambda_s3_bucket" {
-  description = "S3 bucket containing the custom-authorizer Lambda deployment package (built via `make authorizer-build` and uploaded by the pipeline)"
-  type        = string
-}
-
 variable "lambda_s3_key" {
-  description = "S3 object key of the custom-authorizer Lambda deployment package"
+  description = "S3 object key of the custom-authorizer Lambda deployment package within the module's artifact bucket"
   type        = string
+  default     = "custom-authorizer.zip"
 }
 
 variable "lambda_s3_object_version" {
-  description = "S3 object version of the deployment package (optional; pins an exact version)"
+  description = "S3 object version of the deployment package (optional; pins an exact version; null uses the latest)"
   type        = string
   default     = null
 }

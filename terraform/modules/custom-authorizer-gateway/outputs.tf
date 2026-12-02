@@ -40,6 +40,11 @@ output "authorizer_lambda_name" {
   value       = aws_lambda_function.authorizer.function_name
 }
 
+output "authorizer_artifact_bucket" {
+  description = "S3 bucket holding the authorizer deployment package — upload lambda/custom-authorizer/dist/custom-authorizer.zip here"
+  value       = aws_s3_bucket.authorizer_artifacts.id
+}
+
 # -----------------------------------------------------------------------------
 # VPC Link
 # -----------------------------------------------------------------------------

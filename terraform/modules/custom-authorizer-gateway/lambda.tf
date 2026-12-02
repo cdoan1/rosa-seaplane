@@ -74,7 +74,7 @@ resource "aws_lambda_function" "authorizer" {
   handler       = "bootstrap"
   architectures = ["arm64"]
 
-  s3_bucket         = var.lambda_s3_bucket
+  s3_bucket         = aws_s3_bucket.authorizer_artifacts.id
   s3_key            = var.lambda_s3_key
   s3_object_version = var.lambda_s3_object_version
 

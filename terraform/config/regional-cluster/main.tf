@@ -395,6 +395,38 @@ module "api_gateway" {
 }
 
 # =============================================================================
+# Browser API Gateway (Custom Lambda Authorizer) - Optional
+#
+# Browser/console-facing REST API authenticated by the custom-authorizer
+# Lambda (JWT + org allowlist) instead of AWS_IAM. Forwards installer role
+# ARN and identity headers to the platform API backend. PoC scope — no
+# DynamoDB account-linking (ROSAENG-77025 / ROSAENG-77029 / ROSAENG-77030).
+# =============================================================================
+
+module "custom_authorizer_gateway" {
+  count  = var.enable_browser_api_gateway ? 1 : 0
+  source = "../../modules/custom-authorizer-gateway"
+
+  vpc_id                 = module.vpc.vpc_id
+  private_subnet_ids     = module.vpc.private_subnet_ids
+  regional_id            = var.regional_id
+  node_security_group_id = module.regional_cluster.node_security_group_id
+  cluster_name           = module.regional_cluster.cluster_name
+
+  # Authorizer configuration — issuer and org allowlist come from config
+  oidc_issuer_url = var.browser_api_oidc_issuer_url
+  org_allowlist   = var.browser_api_org_allowlist
+
+  # Custom domain (e.g. console-api.us-east-1.int0.rosa.devshift.net)
+  api_domain_name         = var.enable_api_custom_domain && var.environment_domain != null ? "console-api.${var.deployment_name}.${var.environment_domain}" : null
+  regional_hosted_zone_id = var.environment_domain != null ? aws_route53_zone.regional[0].zone_id : null
+
+  metrics_enabled        = var.api_metrics_enabled
+  throttling_burst_limit = var.api_throttling_burst_limit
+  throttling_rate_limit  = var.api_throttling_rate_limit
+}
+
+# =============================================================================
 # RHOBS API Gateway (Observability)
 #
 # Dedicated REST API + ALB for RHOBS traffic, fully isolated from the Platform
