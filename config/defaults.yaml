@@ -132,9 +132,12 @@ regional_cluster:
   # @doc regional_cluster.browser_api_org_claim Token claim holding the org ID for the browser API Gateway allowlist check.
   # @used-by regional_cluster.browser_api_org_claim pipeline-regional-cluster-inputs/terraform.json.j2
   browser_api_org_claim: "org_id"
-  # @doc regional_cluster.browser_api_lambda_image_uri Container image URI for the browser API Gateway custom authorizer Lambda (rosa-custom-authorizer, built from rosa-seaplane-api). Default rolls with :latest; pin a tag/digest for stage/prod before GA.
-  # @used-by regional_cluster.browser_api_lambda_image_uri pipeline-regional-cluster-inputs/terraform.json.j2
-  browser_api_lambda_image_uri: "quay.io/openshift-online/rosa-custom-authorizer:latest"
+  # @doc regional_cluster.browser_api_lambda_source_image Source registry repository (no tag) for the browser API Gateway custom authorizer Lambda image (rosa-custom-authorizer, built from rosa-seaplane-api). Mirrored to ECR via skopeo — Lambda can only pull from ECR.
+  # @used-by regional_cluster.browser_api_lambda_source_image pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_lambda_source_image: "quay.io/openshift-online/rosa-custom-authorizer"
+  # @doc regional_cluster.browser_api_lambda_image_tag Image tag of the custom authorizer to mirror and deploy. Default rolls with :latest; pin a tag before GA.
+  # @used-by regional_cluster.browser_api_lambda_image_tag pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_lambda_image_tag: "latest"
   # @doc regional_cluster.enable_rate_limit_redis Enable ElastiCache Redis for Platform API rate limiting.
   # @used-by regional_cluster.enable_rate_limit_redis pipeline-regional-cluster-inputs/terraform.json.j2
   enable_rate_limit_redis: true

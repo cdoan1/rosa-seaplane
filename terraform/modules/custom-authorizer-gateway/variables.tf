@@ -45,9 +45,25 @@ variable "platform_target_group_arn" {
   type        = string
 }
 
-variable "lambda_image_uri" {
-  description = "Container image URI for the custom authorizer Lambda (package_type = Image). Use a digest for deterministic deploys: <repo>:<tag>@sha256:<hash>"
+variable "lambda_source_image" {
+  description = "Source registry repository (no tag) for the custom authorizer Lambda image, e.g. quay.io/openshift-online/rosa-custom-authorizer. Mirrored to ECR via skopeo — Lambda can only pull from ECR."
   type        = string
+}
+
+variable "lambda_image_tag" {
+  description = "Image tag of the custom authorizer to mirror from the source registry and deploy."
+  type        = string
+
+  validation {
+    condition     = var.lambda_image_tag != ""
+    error_message = "lambda_image_tag must be set when the browser API Gateway is enabled."
+  }
+}
+
+variable "environment" {
+  description = "Environment name (e.g. 'ephemeral', 'integration', 'stage'). Ephemeral repos allow force delete for teardown."
+  type        = string
+  default     = "stage"
 }
 
 variable "oidc_issuer_url" {

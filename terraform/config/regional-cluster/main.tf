@@ -426,11 +426,14 @@ module "custom_authorizer_gateway" {
   # existing TargetGroupBinding (see argocd seaplane-api chart).
   platform_target_group_arn = module.api_gateway.target_group_arn
 
-  # Custom authorizer Lambda (container image, package_type = Image)
-  lambda_image_uri = var.browser_api_lambda_image_uri
-  oidc_issuer_url  = var.browser_api_oidc_issuer_url
-  org_allowlist    = var.browser_api_org_allowlist
-  org_claim        = var.browser_api_org_claim
+  # Custom authorizer Lambda — source image (quay) is mirrored to ECR by
+  # the module; Lambda pulls only from ECR.
+  lambda_source_image = var.browser_api_lambda_source_image
+  lambda_image_tag    = var.browser_api_lambda_image_tag
+  environment         = var.environment
+  oidc_issuer_url     = var.browser_api_oidc_issuer_url
+  org_allowlist       = var.browser_api_org_allowlist
+  org_claim           = var.browser_api_org_claim
 
   # Custom domain (e.g. console-api.us-east-1.int0.rosa.devshift.net)
   api_domain_name         = var.enable_api_custom_domain && var.environment_domain != null ? "console-api.${var.deployment_name}.${var.environment_domain}" : null

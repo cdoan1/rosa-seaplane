@@ -43,10 +43,10 @@ resource "aws_lambda_function" "authorizer" {
   description   = "Browser API Gateway custom authorizer (OIDC JWT + org allowlist)"
   role          = aws_iam_role.authorizer.arn
 
-  # Container image deployment — no S3 artifact bucket, single-apply
-  # provisioning (same pattern as terraform/modules/zoa-lambda).
+  # Container image deployment — the source image (quay) is mirrored to
+  # ECR by ecr.tf (Lambda can only pull from ECR), then deployed from there.
   package_type = "Image"
-  image_uri    = var.lambda_image_uri
+  image_uri    = "${aws_ecr_repository.authorizer.repository_url}:${var.lambda_image_tag}"
 
   architectures = ["x86_64"] # image is built for linux/amd64
 
@@ -61,7 +61,7 @@ resource "aws_lambda_function" "authorizer" {
     }, var.jwks_url != "" ? { JWKS_URL = var.jwks_url } : {})
   }
 
-  depends_on = [aws_cloudwatch_log_group.authorizer]
+  depends_on = [aws_cloudwatch_log_group.authorizer, null_resource.mirror_authorizer]
 
   tags = merge(local.common_tags, {
     Name = "${var.regional_id}-browser-api-authorizer"
