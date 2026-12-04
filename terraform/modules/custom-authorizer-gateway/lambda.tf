@@ -1,0 +1,79 @@
+# =============================================================================
+# Custom Authorizer Lambda
+#
+# Container-image Lambda (package_type = "Image") built from the
+# rosa-custom-authorizer module in rosa-seaplane-api. Validates browser
+# console JWTs against the OIDC issuer's JWKS and the org allowlist.
+#
+# The Lambda needs no AWS API permissions: it only makes outbound HTTPS
+# calls to the issuer's JWKS endpoint. CloudWatch Logs permissions are
+# granted automatically by the Lambda service.
+# =============================================================================
+
+# =============================================================================
+
+resource "aws_iam_role" "authorizer" {
+  name = "${var.regional_id}-browser-api-authorizer"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "lambda.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+
+  tags = merge(local.common_tags, {
+    Name = "${var.regional_id}-browser-api-authorizer"
+  })
+}
+
+resource "aws_cloudwatch_log_group" "authorizer" {
+  name              = "/aws/lambda/${var.regional_id}-browser-api-authorizer"
+  retention_in_days = var.lambda_log_retention_in_days
+
+  tags = merge(local.common_tags, {
+    Name = "${var.regional_id}-browser-api-authorizer-logs"
+  })
+}
+
+resource "aws_lambda_function" "authorizer" {
+  function_name = "${var.regional_id}-browser-api-authorizer"
+  description   = "Browser API Gateway custom authorizer (OIDC JWT + org allowlist)"
+  role          = aws_iam_role.authorizer.arn
+
+  # Container image deployment — no S3 artifact bucket, single-apply
+  # provisioning (same pattern as terraform/modules/zoa-lambda).
+  package_type = "Image"
+  image_uri    = var.lambda_image_uri
+
+  architectures = ["x86_64"] # image is built for linux/amd64
+
+  memory_size = var.lambda_memory_size
+  timeout     = var.lambda_timeout
+
+  environment {
+    variables = merge({
+      OIDC_ISSUER_URL = var.oidc_issuer_url
+      ORG_ALLOWLIST   = join(",", var.org_allowlist)
+      ORG_CLAIM       = var.org_claim
+    }, var.jwks_url != "" ? { JWKS_URL = var.jwks_url } : {})
+  }
+
+  depends_on = [aws_cloudwatch_log_group.authorizer]
+
+  tags = merge(local.common_tags, {
+    Name = "${var.regional_id}-browser-api-authorizer"
+  })
+}
+
+# Allow API Gateway to invoke the authorizer for any method/stage of this API.
+resource "aws_lambda_permission" "authorizer" {
+  statement_id  = "AllowExecutionFromAPIGateway"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.authorizer.function_name
+  principal     = "apigateway.amazonaws.com"
+
+  source_arn = "arn:aws:execute-api:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:${aws_api_gateway_rest_api.browser.id}/*/*"
+}

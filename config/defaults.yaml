@@ -120,6 +120,21 @@ regional_cluster:
   # @doc regional_cluster.enable_api_custom_domain Enable API Gateway custom domain and ACM certificate. Off by default; adds ~20 minutes for certificate validation.
   # @used-by regional_cluster.enable_api_custom_domain pipeline-regional-cluster-inputs/terraform.json.j2
   enable_api_custom_domain: false
+  # @doc regional_cluster.enable_browser_api_gateway Enable the browser API Gateway: REST API with a Lambda custom authorizer (OIDC JWT + org allowlist) for console clients. Requires browser_api_oidc_issuer_url and browser_api_org_allowlist when enabled (enforced by render.py).
+  # @used-by regional_cluster.enable_browser_api_gateway pipeline-regional-cluster-inputs/terraform.json.j2
+  enable_browser_api_gateway: false
+  # @doc regional_cluster.browser_api_oidc_issuer_url OIDC issuer URL for browser console JWTs (RH SSO realm in prod, Keycloak realm in dev/test). Must serve JWKS at /.well-known/jwks.json. Required when enable_browser_api_gateway is true.
+  # @used-by regional_cluster.browser_api_oidc_issuer_url pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_oidc_issuer_url: ""
+  # @doc regional_cluster.browser_api_org_allowlist Org IDs allowed through the browser API Gateway. Required when enable_browser_api_gateway is true.
+  # @used-by regional_cluster.browser_api_org_allowlist pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_org_allowlist: []
+  # @doc regional_cluster.browser_api_org_claim Token claim holding the org ID for the browser API Gateway allowlist check.
+  # @used-by regional_cluster.browser_api_org_claim pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_org_claim: "org_id"
+  # @doc regional_cluster.browser_api_lambda_image_uri Container image URI for the browser API Gateway custom authorizer Lambda (rosa-custom-authorizer, built from rosa-seaplane-api). Default rolls with :latest; pin a tag/digest for stage/prod before GA.
+  # @used-by regional_cluster.browser_api_lambda_image_uri pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_lambda_image_uri: "quay.io/openshift-online/rosa-custom-authorizer:latest"
   # @doc regional_cluster.enable_rate_limit_redis Enable ElastiCache Redis for Platform API rate limiting.
   # @used-by regional_cluster.enable_rate_limit_redis pipeline-regional-cluster-inputs/terraform.json.j2
   enable_rate_limit_redis: true

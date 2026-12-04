@@ -151,6 +151,16 @@ output "api_target_group_arn" {
   value       = module.api_gateway.target_group_arn
 }
 
+output "browser_api_invoke_url" {
+  description = "Browser API Gateway invoke URL (only when enable_browser_api_gateway is true)"
+  value       = var.enable_browser_api_gateway ? module.custom_authorizer_gateway[0].invoke_url : null
+}
+
+output "browser_api_authorizer_function_name" {
+  description = "Browser API Gateway custom authorizer Lambda function name (only when enable_browser_api_gateway is true)"
+  value       = var.enable_browser_api_gateway ? module.custom_authorizer_gateway[0].authorizer_function_name : null
+}
+
 output "thanos_target_group_arn" {
   description = "Target group ARN for Thanos Receive TargetGroupBinding (dedicated RHOBS ALB)"
   value       = module.rhobs_api_gateway.thanos_receive_target_group_arn
