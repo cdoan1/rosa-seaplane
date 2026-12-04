@@ -9,14 +9,20 @@ Lambda image is built and pushed by CI from
 
 ## Prerequisites
 
-- The `rosa-custom-authorizer` image must exist in
-  `quay.io/openshift-online/rosa-custom-authorizer`. For pre-merge or
+- The `rosa-custom-authorizer` image must exist in a registry the
+  provisioner can reach with skopeo (default
+  `quay.io/openshift-online/rosa-custom-authorizer`). For pre-merge or
   ephemeral testing, push a branch image by hand from rosa-seaplane-api:
 
   ```bash
   # in a clone of rosa-seaplane-api, on your feature branch
   make image-push-authorizer IMAGE_TAG=<tag>
   ```
+
+  The module mirrors the image into an ECR repository in the RC account
+  (`<regional_id>-browser-api-authorizer`) — AWS Lambda can only pull
+  container images from ECR, so the source registry must be reachable by
+  the CodeBuild platform image (which provides skopeo), not by Lambda.
 
 - An OIDC issuer that mints browser JWTs and serves JWKS:
   - dev/test: a Keycloak realm
@@ -33,7 +39,8 @@ regional_cluster:
   browser_api_org_allowlist: ["<org-id>"]
 
   # only needed when testing a branch image
-  browser_api_lambda_image_uri: "quay.io/openshift-online/rosa-custom-authorizer:<tag>"
+  browser_api_lambda_source_image: "quay.io/cdoan0/rosa-custom-authorizer"
+  browser_api_lambda_image_tag: "dev-hcp"
 ```
 
 `render.py` fails if `enable_browser_api_gateway` is set without

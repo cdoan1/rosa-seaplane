@@ -22,6 +22,11 @@ output "authorizer_function_name" {
   value       = aws_lambda_function.authorizer.function_name
 }
 
+output "authorizer_ecr_repository_url" {
+  description = "ECR repository URL the authorizer image is mirrored to"
+  value       = aws_ecr_repository.authorizer.repository_url
+}
+
 # -----------------------------------------------------------------------------
 # Custom Domain (only populated when api_domain_name is set)
 # -----------------------------------------------------------------------------

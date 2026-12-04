@@ -152,10 +152,16 @@ variable "browser_api_org_claim" {
   default     = "org_id"
 }
 
-variable "browser_api_lambda_image_uri" {
-  description = "Container image URI for the custom authorizer Lambda (rosa-custom-authorizer, built from rosa-seaplane-api). Default rolls with :latest; pin a tag/digest for stage/prod before GA."
+variable "browser_api_lambda_source_image" {
+  description = "Source registry repository (no tag) for the browser API Gateway custom authorizer Lambda image (rosa-custom-authorizer, built from rosa-seaplane-api). Mirrored to ECR via skopeo — Lambda can only pull from ECR."
   type        = string
-  default     = "quay.io/openshift-online/rosa-custom-authorizer:latest"
+  default     = "quay.io/openshift-online/rosa-custom-authorizer"
+}
+
+variable "browser_api_lambda_image_tag" {
+  description = "Image tag of the custom authorizer to mirror and deploy. Default rolls with :latest; pin a tag or digest before GA."
+  type        = string
+  default     = "latest"
 }
 
 variable "enable_sre_tools_gateway" {

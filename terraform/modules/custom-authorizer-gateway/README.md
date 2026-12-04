@@ -17,11 +17,20 @@ VPC Link v2 ──► internal ALB ──► platform-api target group (existing
 ```
 
 The authorizer Lambda is the `rosa-custom-authorizer` container image
-(package_type = `Image`) built from
+(`package_type = `Image``) built from
 [rosa-seaplane-api](https://github.com/openshift-online/rosa-seaplane-api)
 (`custom-authorizer/`). It validates the JWT against the OIDC issuer's
 JWKS (signature, expiry, issuer, `alg=none` rejection) and enforces the
 org allowlist.
+
+## Image mirroring
+
+AWS Lambda can only pull container images from ECR, so the module creates
+an ECR repository and mirrors the source image (quay) into it with skopeo
+(same pattern as `terraform/modules/zoa/ecr.tf`). The Lambda consumes the
+ECR URI; `lambda_source_image` + `lambda_image_tag` select what gets
+mirrored. Mirroring is skipped when the tag already exists in ECR
+(immutable tags).
 
 ## Status codes
 
