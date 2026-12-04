@@ -128,6 +128,36 @@ variable "enable_api_custom_domain" {
   default     = false
 }
 
+variable "enable_browser_api_gateway" {
+  description = "Enable the browser API Gateway: REST API with a Lambda custom authorizer (OIDC JWT + org allowlist) for console clients. Requires browser_api_oidc_issuer_url and browser_api_org_allowlist when enabled (enforced by render.py)."
+  type        = bool
+  default     = false
+}
+
+variable "browser_api_oidc_issuer_url" {
+  description = "OIDC issuer URL for browser console JWTs (e.g. RH SSO realm in prod, Keycloak realm in dev/test). Must serve JWKS at /.well-known/jwks.json. Required when enable_browser_api_gateway is true."
+  type        = string
+  default     = ""
+}
+
+variable "browser_api_org_allowlist" {
+  description = "Org IDs allowed through the browser API Gateway. Required when enable_browser_api_gateway is true."
+  type        = list(string)
+  default     = []
+}
+
+variable "browser_api_org_claim" {
+  description = "Token claim holding the org ID for the browser API Gateway allowlist check."
+  type        = string
+  default     = "org_id"
+}
+
+variable "browser_api_lambda_image_uri" {
+  description = "Container image URI for the custom authorizer Lambda (rosa-custom-authorizer, built from rosa-seaplane-api). Default rolls with :latest; pin a tag/digest for stage/prod before GA."
+  type        = string
+  default     = "quay.io/openshift-online/rosa-custom-authorizer:latest"
+}
+
 variable "enable_sre_tools_gateway" {
   description = "Enable internal ALB for SRE UI tools (Grafana, ArgoCD, Prometheus, Thanos, Loki). Requires environment_domain to be set for DNS/TLS."
   type        = bool

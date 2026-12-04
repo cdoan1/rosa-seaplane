@@ -403,6 +403,43 @@ module "api_gateway" {
 # =============================================================================
 
 # =============================================================================
+# Browser API Gateway (Optional)
+#
+# REST API with a REQUEST-type Lambda custom authorizer for browser console
+# clients (OIDC JWT + org allowlist). Forwards to the same platform-api
+# backend through a dedicated internal ALB and VPC Link. Disabled by
+# default; requires browser_api_oidc_issuer_url and
+# browser_api_org_allowlist when enabled (enforced by render.py).
+# =============================================================================
+
+module "custom_authorizer_gateway" {
+  count  = var.enable_browser_api_gateway ? 1 : 0
+  source = "../../modules/custom-authorizer-gateway"
+
+  regional_id            = var.regional_id
+  vpc_id                 = module.vpc.vpc_id
+  private_subnet_ids     = module.vpc.private_subnet_ids
+  node_security_group_id = module.regional_cluster.node_security_group_id
+  cluster_name           = module.regional_cluster.cluster_name
+
+  # Share the platform-api target group so pods register once via the
+  # existing TargetGroupBinding (see argocd seaplane-api chart).
+  platform_target_group_arn = module.api_gateway.target_group_arn
+
+  # Custom authorizer Lambda (container image, package_type = Image)
+  lambda_image_uri = var.browser_api_lambda_image_uri
+  oidc_issuer_url  = var.browser_api_oidc_issuer_url
+  org_allowlist    = var.browser_api_org_allowlist
+  org_claim        = var.browser_api_org_claim
+
+  # Custom domain (e.g. console-api.us-east-1.int0.rosa.devshift.net)
+  api_domain_name         = var.enable_api_custom_domain && var.environment_domain != null ? "console-api.${var.deployment_name}.${var.environment_domain}" : null
+  regional_hosted_zone_id = var.environment_domain != null ? aws_route53_zone.regional[0].zone_id : null
+
+  depends_on = [module.api_gateway]
+}
+
+# =============================================================================
 # SRE UI ALB (Optional)
 #
 # Internal (or internet-facing) ALB for SRE tool access. Host-based routing

@@ -416,6 +416,19 @@ def build_context(
             f"environments, got environment '{env_name}'"
         )
 
+    if ctx["regional_cluster"].get("enable_browser_api_gateway"):
+        rc = ctx["regional_cluster"]
+        missing = [
+            name
+            for name in ("browser_api_oidc_issuer_url", "browser_api_org_allowlist")
+            if not rc.get(name)
+        ]
+        if missing:
+            raise ValueError(
+                f"regional_cluster.enable_browser_api_gateway requires "
+                f"{', '.join(missing)} to be set"
+            )
+
     return ctx
 
 
