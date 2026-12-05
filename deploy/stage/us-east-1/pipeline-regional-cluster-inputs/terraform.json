@@ -23,6 +23,8 @@
   "browser_api_org_claim": "org_id",
   "browser_api_lambda_source_image": "quay.io/openshift-online/rosa-custom-authorizer",
   "browser_api_lambda_image_tag": "latest",
+  "browser_api_allowed_origin": "*",
+  "browser_api_lambda_architecture": "x86_64",
   "zone_shard_count": 1,
   "enable_sns_alerting": true,
   "enable_sre_tools_gateway": true,

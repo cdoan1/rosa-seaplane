@@ -75,7 +75,9 @@ resource "null_resource" "mirror_authorizer" {
       fi
 
       echo "[authorizer] Mirroring $SRC → $DST"
-      skopeo copy --retry-times 3 "$SRC" "$DST" \
+      # --all: preserve the full multi-arch manifest list so the Lambda can
+      # run arm64 (Graviton) or x86_64 regardless of the mirror host's platform.
+      skopeo copy --retry-times 3 --all "$SRC" "$DST" \
         --dest-creds "AWS:$(aws ecr get-login-password --region "$REGION")"
 
       echo "[authorizer] Verifying image exists in ECR after mirror..."

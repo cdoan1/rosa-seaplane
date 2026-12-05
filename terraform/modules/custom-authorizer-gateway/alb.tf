@@ -7,6 +7,10 @@
 # gateways can share the same backend.
 #
 # Flow: Browser API Gateway -> VPC Link -> ALB -> platform-api target group -> Pods
+#
+# The listener is deliberately HTTP (port 80): TLS terminates at the API
+# Gateway regional endpoint (the trust boundary), and traffic stays inside
+# the VPC on private subnets — same pattern as the api-gateway module's ALB.
 # =============================================================================
 
 resource "aws_lb" "browser" {

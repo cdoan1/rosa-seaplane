@@ -68,7 +68,9 @@ tf_export_json_vars "${DEPLOY_CONFIG_FILE}" \
     zoa_access_trusted_assumer_role_names zoa_access_trusted_assumer_role_name_suffixes \
     worker_node_ami_id worker_node_root_volume_size authz_tables authz_dynamodb_deletion_protection \
     enable_browser_api_gateway browser_api_oidc_issuer_url browser_api_org_allowlist \
-    browser_api_lambda_source_image browser_api_lambda_image_tag
+    browser_api_org_claim \
+    browser_api_lambda_source_image browser_api_lambda_image_tag \
+    browser_api_allowed_origin browser_api_lambda_architecture
 _zoa_boundary_image_tag=$(jq -r '.zoa_boundary_image_tag // ""' "$DEPLOY_CONFIG_FILE")
 _zoa_boundary_source_image=$(jq -r '.zoa_boundary_source_image // ""' "$DEPLOY_CONFIG_FILE")
 export TF_VAR_zoa_boundary_image="${_zoa_boundary_source_image}:${_zoa_boundary_image_tag}"

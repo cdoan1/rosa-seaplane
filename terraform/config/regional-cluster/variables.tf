@@ -164,6 +164,18 @@ variable "browser_api_lambda_image_tag" {
   default     = "latest"
 }
 
+variable "browser_api_allowed_origin" {
+  description = "Origin allowed by browser API Gateway CORS (the console app's origin). \"*\" works for token-based auth; use an explicit origin if cookies/credentials are used."
+  type        = string
+  default     = "*"
+}
+
+variable "browser_api_lambda_architecture" {
+  description = "Custom authorizer Lambda architecture: arm64 (Graviton, ~20% cheaper) or x86_64. Requires the authorizer image to be published for the chosen arch."
+  type        = string
+  default     = "x86_64"
+}
+
 variable "enable_sre_tools_gateway" {
   description = "Enable internal ALB for SRE UI tools (Grafana, ArgoCD, Prometheus, Thanos, Loki). Requires environment_domain to be set for DNS/TLS."
   type        = bool
