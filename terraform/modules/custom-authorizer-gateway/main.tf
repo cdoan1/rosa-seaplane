@@ -114,6 +114,8 @@ resource "aws_api_gateway_deployment" "browser" {
   depends_on = [
     aws_api_gateway_integration.proxy,
     aws_api_gateway_integration.root,
+    aws_api_gateway_integration_response.options_proxy,
+    aws_api_gateway_integration_response.options_root,
   ]
 
   triggers = {
@@ -124,6 +126,8 @@ resource "aws_api_gateway_deployment" "browser" {
       aws_api_gateway_authorizer.browser.id,
       aws_api_gateway_integration.proxy.id,
       aws_api_gateway_integration.root.id,
+      aws_api_gateway_method.options_proxy.id,
+      aws_api_gateway_method.options_root.id,
     ]))
   }
 
@@ -210,8 +214,9 @@ resource "aws_api_gateway_gateway_response" "unauthorized" {
   status_code   = "401"
 
   response_parameters = {
-    "gatewayresponse.header.Warning"                   = "'${local.system_use_notification}'"
-    "gatewayresponse.header.X-System-Use-Notification" = "'${local.system_use_notification}'"
+    "gatewayresponse.header.Warning"                     = "'${local.system_use_notification}'"
+    "gatewayresponse.header.X-System-Use-Notification"   = "'${local.system_use_notification}'"
+    "gatewayresponse.header.Access-Control-Allow-Origin" = "'${var.allowed_origin}'"
   }
 
   response_templates = {
@@ -228,8 +233,9 @@ resource "aws_api_gateway_gateway_response" "access_denied" {
   status_code   = "403"
 
   response_parameters = {
-    "gatewayresponse.header.Warning"                   = "'${local.system_use_notification}'"
-    "gatewayresponse.header.X-System-Use-Notification" = "'${local.system_use_notification}'"
+    "gatewayresponse.header.Warning"                     = "'${local.system_use_notification}'"
+    "gatewayresponse.header.X-System-Use-Notification"   = "'${local.system_use_notification}'"
+    "gatewayresponse.header.Access-Control-Allow-Origin" = "'${var.allowed_origin}'"
   }
 
   response_templates = {

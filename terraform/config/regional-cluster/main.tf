@@ -434,6 +434,8 @@ module "custom_authorizer_gateway" {
   oidc_issuer_url     = var.browser_api_oidc_issuer_url
   org_allowlist       = var.browser_api_org_allowlist
   org_claim           = var.browser_api_org_claim
+  allowed_origin      = var.browser_api_allowed_origin
+  lambda_architecture = var.browser_api_lambda_architecture
 
   # Custom domain (e.g. console-api.us-east-1.int0.rosa.devshift.net)
   api_domain_name         = var.enable_api_custom_domain && var.environment_domain != null ? "console-api.${var.deployment_name}.${var.environment_domain}" : null

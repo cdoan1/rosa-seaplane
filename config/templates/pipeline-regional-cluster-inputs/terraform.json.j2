@@ -23,6 +23,8 @@
   "browser_api_org_claim": {{ regional_cluster.browser_api_org_claim | default("org_id") | tojson }},
   "browser_api_lambda_source_image": {{ regional_cluster.browser_api_lambda_source_image | default("quay.io/openshift-online/rosa-custom-authorizer") | tojson }},
   "browser_api_lambda_image_tag": {{ regional_cluster.browser_api_lambda_image_tag | default("latest") | tojson }},
+  "browser_api_allowed_origin": {{ regional_cluster.browser_api_allowed_origin | default("*") | tojson }},
+  "browser_api_lambda_architecture": {{ regional_cluster.browser_api_lambda_architecture | default("x86_64") | tojson }},
   "zone_shard_count": {{ regional_cluster.zone_shard_count | default(1) | tojson }},
   "enable_sns_alerting": {{ observability.sns_alerting.enabled | default(false) | tojson }},
   "enable_sre_tools_gateway": {{ regional_cluster.enable_sre_tools_gateway | default(false) | tojson }},

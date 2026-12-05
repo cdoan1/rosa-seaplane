@@ -138,6 +138,12 @@ regional_cluster:
   # @doc regional_cluster.browser_api_lambda_image_tag Image tag of the custom authorizer to mirror and deploy. Default rolls with :latest; pin a tag before GA.
   # @used-by regional_cluster.browser_api_lambda_image_tag pipeline-regional-cluster-inputs/terraform.json.j2
   browser_api_lambda_image_tag: "latest"
+  # @doc regional_cluster.browser_api_allowed_origin Origin allowed by browser API Gateway CORS (the console app's origin, e.g. https://console.example.com). "*" is fine for token-based auth (Authorization header) but must be an explicit origin if cookies/credentials are ever used.
+  # @used-by regional_cluster.browser_api_allowed_origin pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_allowed_origin: "*"
+  # @doc regional_cluster.browser_api_lambda_architecture Custom authorizer Lambda architecture: arm64 (Graviton, ~20% cheaper per GB-second) or x86_64. The authorizer image must be published for the chosen arch (Containerfile cross-compiles: make image-authorizer GOARCH=arm64).
+  # @used-by regional_cluster.browser_api_lambda_architecture pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_lambda_architecture: "x86_64"
   # @doc regional_cluster.enable_rate_limit_redis Enable ElastiCache Redis for Platform API rate limiting.
   # @used-by regional_cluster.enable_rate_limit_redis pipeline-regional-cluster-inputs/terraform.json.j2
   enable_rate_limit_redis: true

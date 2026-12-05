@@ -151,6 +151,28 @@ variable "api_description" {
   default     = "ROSA Seaplane browser API gateway (custom authorizer)"
 }
 
+variable "lambda_architecture" {
+  description = "Lambda instruction-set architecture: \"arm64\" (Graviton, ~20% cheaper) or \"x86_64\". The authorizer image must be published for the chosen arch — the Containerfile cross-compiles (make image-authorizer GOARCH=arm64)."
+  type        = string
+  default     = "x86_64"
+
+  validation {
+    condition     = contains(["x86_64", "arm64"], var.lambda_architecture)
+    error_message = "lambda_architecture must be x86_64 or arm64."
+  }
+}
+
+variable "allowed_origin" {
+  description = "Origin allowed by CORS (the console app's origin, e.g. https://console.example.com). Returned in Access-Control-Allow-Origin for OPTIONS preflight and 4xx/5xx gateway responses. Use '*' only if the API is fully unauthenticated — it is invalid alongside credentialed requests, so an explicit origin is required here."
+  type        = string
+  default     = "*"
+
+  validation {
+    condition     = can(regex("^(\\*|https?://[a-zA-Z0-9.-]+(:[0-9]+)?)$", var.allowed_origin))
+    error_message = "allowed_origin must be '*' or an http(s) origin (scheme + host, no path)."
+  }
+}
+
 variable "access_log_retention_in_days" {
   description = "CloudWatch retention for API Gateway access logs"
   type        = number

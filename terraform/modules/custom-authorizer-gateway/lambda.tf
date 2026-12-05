@@ -5,9 +5,8 @@
 # rosa-custom-authorizer module in rosa-seaplane-api. Validates browser
 # console JWTs against the OIDC issuer's JWKS and the org allowlist.
 #
-# The Lambda needs no AWS API permissions: it only makes outbound HTTPS
-# calls to the issuer's JWKS endpoint. CloudWatch Logs permissions are
-# granted automatically by the Lambda service.
+# The Lambda needs no AWS API permissions beyond logging: it only makes
+# outbound HTTPS calls to the issuer's JWKS endpoint.
 # =============================================================================
 
 # =============================================================================
@@ -29,6 +28,14 @@ resource "aws_iam_role" "authorizer" {
   })
 }
 
+# CloudWatch Logs: Lambda requires explicit logs:CreateLogGroup/
+# CreateLogStream/PutLogEvents on the execution role (same pattern as
+# modules/zoa-lambda).
+resource "aws_iam_role_policy_attachment" "authorizer_logs" {
+  role       = aws_iam_role.authorizer.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
 resource "aws_cloudwatch_log_group" "authorizer" {
   name              = "/aws/lambda/${var.regional_id}-browser-api-authorizer"
   retention_in_days = var.lambda_log_retention_in_days
@@ -48,7 +55,7 @@ resource "aws_lambda_function" "authorizer" {
   package_type = "Image"
   image_uri    = "${aws_ecr_repository.authorizer.repository_url}:${var.lambda_image_tag}"
 
-  architectures = ["x86_64"] # image is built for linux/amd64
+  architectures = [var.lambda_architecture] # image must be published for this arch (Containerfile cross-compiles via GOARCH)
 
   memory_size = var.lambda_memory_size
   timeout     = var.lambda_timeout
