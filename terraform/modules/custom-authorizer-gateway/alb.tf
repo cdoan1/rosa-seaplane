@@ -10,7 +10,7 @@
 # =============================================================================
 
 resource "aws_lb" "browser" {
-  name               = "${var.regional_id}-browser-api"
+  name               = "${var.regional_id}-browser"
   internal           = true
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
