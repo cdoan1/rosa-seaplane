@@ -40,9 +40,22 @@ variable "cluster_name" {
   type        = string
 }
 
-variable "platform_target_group_arn" {
-  description = "Existing target group ARN that has platform-api pods registered (created by the api-gateway module). The browser ALB listener forwards to it, so pods are registered once via a single TargetGroupBinding."
+variable "health_check_path" {
+  description = "Path for ALB health checks on the platform-api backend (must match the api-gateway module's target group so both gateways health-check identically)"
   type        = string
+  default     = "/api/v0/live"
+}
+
+variable "health_check_interval" {
+  description = "Interval in seconds between health checks"
+  type        = number
+  default     = 30
+}
+
+variable "health_check_timeout" {
+  description = "Timeout in seconds for health check response"
+  type        = number
+  default     = 5
 }
 
 variable "lambda_source_image" {
@@ -127,7 +140,7 @@ variable "lambda_log_retention_in_days" {
 # --- ALB / backend configuration ---
 
 variable "target_port" {
-  description = "Port on which platform-api pods receive traffic (used for security group rules)"
+  description = "Port on which platform-api pods receive traffic (used for the browser target group and security group rules)"
   type        = number
   default     = 8000
 }

@@ -1,0 +1,31 @@
+{{- /*
+Browser ALB TargetGroupBinding.
+
+The browser API Gateway (custom-authorizer-gateway Terraform module) fronts
+the platform-api pods with its own ALB and target group — a target group can
+only be attached to one ALB, so it cannot reuse the api-gateway module's
+target group. This binding registers the platform-api pods to the browser
+target group, in addition to the vendored chart's binding for the api-gateway
+target group.
+
+Rendered only when browserTargetGroup.arn is set (regional clusters with
+enable_browser_api_gateway, threaded from Terraform via the ArgoCD cluster
+secret annotation browser_api_target_group_arn).
+*/ -}}
+{{- $api := index .Values "seaplane-api" }}
+{{- if and .Values.browserTargetGroup .Values.browserTargetGroup.arn }}
+apiVersion: elbv2.k8s.aws/v1beta1
+kind: TargetGroupBinding
+metadata:
+  name: {{ $api.app.name | default "platform-api" }}-browser
+  namespace: {{ $api.namespace | default "platform-api" }}
+  annotations:
+    # aws-load-balancer-controller CRD may not exist yet when ArgoCD dry-runs this resource
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  serviceRef:
+    name: {{ $api.app.name | default "platform-api" }}
+    port: {{ $api.service.ports.api | default 8000 }}
+  targetGroupARN: {{ .Values.browserTargetGroup.arn | quote }}
+  targetType: {{ .Values.browserTargetGroup.targetType | default "ip" }}
+{{- end }}

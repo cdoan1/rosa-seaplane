@@ -1,12 +1,12 @@
 # =============================================================================
 # Internal Application Load Balancer (browser)
 #
-# Dedicated internal ALB in front of the platform-api pods. The listener
-# forwards to the platform-api target group created by the api-gateway
-# module, so pods register once via a single TargetGroupBinding and both
-# gateways can share the same backend.
+# Dedicated internal ALB in front of the platform-api pods, with its own
+# target group (a target group can only be attached to one ALB). The pods
+# register to this target group via a second TargetGroupBinding in the
+# seaplane-api chart, in addition to the api-gateway module's binding.
 #
-# Flow: Browser API Gateway -> VPC Link -> ALB -> platform-api target group -> Pods
+# Flow: Browser API Gateway -> VPC Link -> ALB -> browser target group -> Pods
 #
 # The listener is deliberately HTTP (port 80): TLS terminates at the API
 # Gateway regional endpoint (the trust boundary), and traffic stays inside
@@ -25,6 +25,35 @@ resource "aws_lb" "browser" {
   })
 }
 
+# Dedicated browser target group. A target group can be attached to only one
+# ALB (TargetGroupAssociationLimit), so the browser ALB cannot reuse the
+# api-gateway module's target group. Pods register to both target groups
+# via separate LBC TargetGroupBindings (see the seaplane-api chart).
+resource "aws_lb_target_group" "browser" {
+  name        = "${var.regional_id}-brw-api"
+  port        = var.target_port
+  protocol    = "HTTP"
+  vpc_id      = var.vpc_id
+  target_type = "ip" # Required for TargetGroupBinding
+
+  health_check {
+    enabled             = true
+    path                = var.health_check_path
+    port                = "traffic-port"
+    protocol            = "HTTP"
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+    timeout             = var.health_check_timeout
+    interval            = var.health_check_interval
+    matcher             = "200"
+  }
+
+  tags = merge(local.common_tags, {
+    Name                   = "${var.regional_id}-browser-api"
+    "eks:eks-cluster-name" = var.cluster_name
+  })
+}
+
 resource "aws_lb_listener" "browser" {
   load_balancer_arn = aws_lb.browser.arn
   port              = 80
@@ -33,6 +62,6 @@ resource "aws_lb_listener" "browser" {
 
   default_action {
     type             = "forward"
-    target_group_arn = var.platform_target_group_arn
+    target_group_arn = aws_lb_target_group.browser.arn
   }
 }

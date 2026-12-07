@@ -52,8 +52,11 @@ resource "aws_lambda_function" "authorizer" {
 
   # Container image deployment — the source image (quay) is mirrored to
   # ECR by ecr.tf (Lambda can only pull from ECR), then deployed from there.
+  # Note: with use_fips_endpoint the repository URL is ecr-fips.*, which
+  # Lambda rejects — normalize to the standard ECR endpoint (same repo as
+  # the zoa module does).
   package_type = "Image"
-  image_uri    = "${aws_ecr_repository.authorizer.repository_url}:${var.lambda_image_tag}"
+  image_uri    = "${replace(aws_ecr_repository.authorizer.repository_url, "ecr-fips", "ecr")}:${var.lambda_image_tag}"
 
   architectures = [var.lambda_architecture] # image must be published for this arch (Containerfile cross-compiles via GOARCH)
 

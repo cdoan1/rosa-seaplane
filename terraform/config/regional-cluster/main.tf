@@ -422,12 +422,8 @@ module "custom_authorizer_gateway" {
   node_security_group_id = module.regional_cluster.node_security_group_id
   cluster_name           = module.regional_cluster.cluster_name
 
-  # Share the platform-api target group so pods register once via the
-  # existing TargetGroupBinding (see argocd seaplane-api chart).
-  platform_target_group_arn = module.api_gateway.target_group_arn
-
-  # Custom authorizer Lambda — source image (quay) is mirrored to ECR by
-  # the module; Lambda pulls only from ECR.
+  # Custom authorizer Lambda — source image (quay) is mirrored to ECR by the
+  # module; Lambda pulls only from ECR.
   lambda_source_image = var.browser_api_lambda_source_image
   lambda_image_tag    = var.browser_api_lambda_image_tag
   environment         = var.environment

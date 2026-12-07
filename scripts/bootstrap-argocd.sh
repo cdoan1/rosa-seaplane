@@ -79,6 +79,7 @@ if [[ "$CLUSTER_TYPE" == "regional-cluster" ]]; then
     SRE_THANOS_TARGET_GROUP_ARN=$(echo "$OUTPUTS" | jq -r '.sre_thanos_target_group_arn.value // ""')
     SRE_ALB_DNS_NAME=$(echo "$OUTPUTS" | jq -r '.sre_alb_dns_name.value // ""')
     SRE_DOMAIN=$(echo "$OUTPUTS" | jq -r '.sre_domain.value // ""')
+    BROWSER_API_TARGET_GROUP_ARN=$(echo "$OUTPUTS" | jq -r '.browser_api_target_group_arn.value // ""')
     _REDIS_HOST=$(echo "$OUTPUTS" | jq -r '.seaplane_redis_endpoint.value // ""')
     _REDIS_PORT=$(echo "$OUTPUTS" | jq -r '.seaplane_redis_port.value // ""')
     if [[ -n "$_REDIS_HOST" && -n "$_REDIS_PORT" ]]; then
@@ -101,6 +102,7 @@ else
     SRE_THANOS_TARGET_GROUP_ARN=""
     SRE_ALB_DNS_NAME=""
     SRE_DOMAIN=""
+    BROWSER_API_TARGET_GROUP_ARN=""
     REDIS_ENDPOINT=""
 fi
 
@@ -135,6 +137,7 @@ OVERRIDES_JSON=$(jq -nc \
   --arg sre_thanos_target_group_arn "$SRE_THANOS_TARGET_GROUP_ARN" \
   --arg sre_alb_dns_name "$SRE_ALB_DNS_NAME" \
   --arg sre_domain "$SRE_DOMAIN" \
+  --arg browser_api_target_group_arn "$BROWSER_API_TARGET_GROUP_ARN" \
   --arg redis_endpoint "$REDIS_ENDPOINT" \
   --arg ecr_mirror_registry_account "${ECR_MIRROR_REGISTRY_ACCOUNT:-}" \
   --arg ecr_mirror_region "${ECR_MIRROR_REGION:-}" \
@@ -172,6 +175,7 @@ OVERRIDES_JSON=$(jq -nc \
         {name: "SRE_THANOS_TARGET_GROUP_ARN", value: $sre_thanos_target_group_arn},
         {name: "SRE_ALB_DNS_NAME", value: $sre_alb_dns_name},
         {name: "SRE_DOMAIN", value: $sre_domain},
+        {name: "BROWSER_API_TARGET_GROUP_ARN", value: $browser_api_target_group_arn},
         {name: "REDIS_ENDPOINT", value: $redis_endpoint},
         {name: "ECR_MIRROR_REGISTRY_ACCOUNT", value: $ecr_mirror_registry_account},
         {name: "ECR_MIRROR_REGION", value: $ecr_mirror_region},

@@ -55,6 +55,11 @@ output "alb_dns_name" {
   value       = aws_lb.browser.dns_name
 }
 
+output "target_group_arn" {
+  description = "Browser ALB target group ARN — needs a TargetGroupBinding in Kubernetes so platform-api pods register to it"
+  value       = aws_lb_target_group.browser.arn
+}
+
 output "vpc_link_id" {
   description = "VPC Link ID"
   value       = aws_apigatewayv2_vpc_link.browser.id

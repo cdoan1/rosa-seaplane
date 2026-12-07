@@ -161,6 +161,11 @@ output "browser_api_authorizer_function_name" {
   value       = var.enable_browser_api_gateway ? module.custom_authorizer_gateway[0].authorizer_function_name : null
 }
 
+output "browser_api_target_group_arn" {
+  description = "Browser ALB target group ARN for the platform-api TargetGroupBinding (only when enable_browser_api_gateway is true)"
+  value       = var.enable_browser_api_gateway ? module.custom_authorizer_gateway[0].target_group_arn : null
+}
+
 output "thanos_target_group_arn" {
   description = "Target group ARN for Thanos Receive TargetGroupBinding (dedicated RHOBS ALB)"
   value       = module.rhobs_api_gateway.thanos_receive_target_group_arn

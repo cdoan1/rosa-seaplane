@@ -90,6 +90,10 @@ spec:
                   oidcIssuerBaseURL: 'https://{{ '{{ .metadata.annotations.oidc_cloudfront_domain }}' }}'
               rateLimit:
                 redisEndpoint: '{{ '{{ .metadata.annotations.redis_endpoint }}' }}'
+            # Wrapper-level value for argocd/config/regional-cluster/seaplane-api:
+            # the wrapper chart's browser TargetGroupBinding template consumes it.
+            browserTargetGroup:
+              arn: '{{ '{{ .metadata.annotations.browser_api_target_group_arn }}' }}'
             # Values for the vendored seaplane-operator dependency.
             seaplane-operator:
 {% if cluster_type == 'regional-cluster' %}

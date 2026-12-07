@@ -238,6 +238,7 @@ resource "aws_ecs_task_definition" "bootstrap" {
               sre_thanos_target_group_arn: "$SRE_THANOS_TARGET_GROUP_ARN"
               sre_alb_dns_name: "$SRE_ALB_DNS_NAME"
               sre_domain: "$SRE_DOMAIN"
+              browser_api_target_group_arn: "$BROWSER_API_TARGET_GROUP_ARN"
               redis_endpoint: "$REDIS_ENDPOINT"
               ecr_mirror_registry_account: "$ECR_MIRROR_REGISTRY_ACCOUNT"
               ecr_mirror_region: "$ECR_MIRROR_REGION"
