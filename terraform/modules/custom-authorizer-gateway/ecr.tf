@@ -51,6 +51,7 @@ resource "null_resource" "mirror_authorizer" {
     image_tag   = var.lambda_image_tag
     source_repo = var.lambda_source_image
     repo        = aws_ecr_repository.authorizer.repository_url
+    arch        = var.lambda_architecture # re-mirror when the deployed architecture changes
   }
 
   provisioner "local-exec" {
@@ -75,9 +76,14 @@ resource "null_resource" "mirror_authorizer" {
       fi
 
       echo "[authorizer] Mirroring $SRC → $DST"
-      # --all: preserve the full multi-arch manifest list so the Lambda can
-      # run arm64 (Graviton) or x86_64 regardless of the mirror host's platform.
-      skopeo copy --retry-times 3 --all "$SRC" "$DST" \
+      # Single-arch copy (zoa module pattern): Lambda rejects OCI image
+      # indexes (media type not supported), and the source repos publish
+      # OCI manifest lists. Copying one arch selects a single child manifest,
+      # which Lambda accepts. --override-arch/--override-os pin the child to
+      # the deployed Lambda architecture instead of the mirror host's.
+      skopeo copy --retry-times 3 \
+        --override-os linux --override-arch "${var.lambda_architecture}" \
+        "$SRC" "$DST" \
         --dest-creds "AWS:$(aws ecr get-login-password --region "$REGION")"
 
       echo "[authorizer] Verifying image exists in ECR after mirror..."
