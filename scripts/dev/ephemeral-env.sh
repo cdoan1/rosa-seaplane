@@ -115,6 +115,7 @@ update_fields() {
 record_ready_environment() {
     local id="$1" region="$2" api_url="$3" rhobs_api_url="$4"
     local zoa_rc_api_url="$5" zoa_mc_api_url="$6" zoa_deployment_name="$7" eph_branch="$8"
+    local browser_api_url="${9:-}"
     local fields=("STATE=ready")
 
     [[ -z "$region" ]] || fields+=("REGION=$region")
@@ -123,6 +124,7 @@ record_ready_environment() {
     [[ -z "$zoa_rc_api_url" ]] || fields+=("ZOA_RC_API_URL=$zoa_rc_api_url")
     [[ -z "$zoa_mc_api_url" ]] || fields+=("ZOA_MC_API_URL=$zoa_mc_api_url")
     [[ -z "$zoa_deployment_name" ]] || fields+=("ZOA_DEPLOYMENT_NAME=$zoa_deployment_name")
+    [[ -z "$browser_api_url" ]] || fields+=("BROWSER_API_URL=$browser_api_url")
     fields+=("EPH_BRANCH=$eph_branch")
 
     if ! update_fields "$id" "${fields[@]}"; then
@@ -493,10 +495,11 @@ cmd_provision() {
             rhobs_api_url=$(jq -r '.rhobs_api_url.value // empty' "$tmpdir/tf-outputs.json" 2>/dev/null || true)
         fi
 
-        local zoa_rc_api_url="" zoa_mc_api_url="" zoa_deployment_name=""
+        local zoa_rc_api_url="" zoa_mc_api_url="" zoa_deployment_name="" browser_api_url=""
         if [[ -f "$tmpdir/tf-outputs.json" ]]; then
             zoa_rc_api_url=$(jq -r '.zoa_api_function_url.value // empty' "$tmpdir/tf-outputs.json" 2>/dev/null || true)
             zoa_deployment_name=$(jq -r '.deployment_name.value // empty' "$tmpdir/tf-outputs.json" 2>/dev/null || true)
+            browser_api_url=$(jq -r '.browser_api_invoke_url.value // empty' "$tmpdir/tf-outputs.json" 2>/dev/null || true)
         fi
         if [[ -f "$tmpdir/tf-outputs-mc.json" ]]; then
             zoa_mc_api_url=$(jq -r '.zoa_api_function_url.value // empty' "$tmpdir/tf-outputs-mc.json" 2>/dev/null || true)
@@ -505,11 +508,13 @@ cmd_provision() {
         record_ready_environment \
             "$ID" "$region" "$api_url" "$rhobs_api_url" \
             "$zoa_rc_api_url" "$zoa_mc_api_url" "$zoa_deployment_name" \
-            "$(derive_eph_branch "$ID" "$branch")"
+            "$(derive_eph_branch "$ID" "$branch")" \
+            "$browser_api_url"
 
         echo ""
         echo "Environment recorded in $ENVS_FILE."
         [[ -z "$api_url" ]] || echo -e "\n  API Gateway:  $api_url"
+        [[ -z "$browser_api_url" ]] || echo "  Browser API:  $browser_api_url"
         [[ -z "$zoa_rc_api_url" ]] || echo -e "  ZOA API (RC): $zoa_rc_api_url"
         [[ -z "$zoa_mc_api_url" ]] || echo -e "  ZOA API (MC): $zoa_mc_api_url"
         echo ""
@@ -626,17 +631,19 @@ cmd_provision_resume() {
             rhobs_api_url=$(jq -r '.rhobs_api_url.value // empty' "$tmpdir/tf-outputs.json" 2>/dev/null || true)
         fi
 
-        local zoa_rc_api_url="" zoa_mc_api_url="" zoa_deployment_name=""
+        local zoa_rc_api_url="" zoa_mc_api_url="" zoa_deployment_name="" browser_api_url=""
         if [[ -f "$tmpdir/tf-outputs.json" ]]; then
             zoa_rc_api_url=$(jq -r '.zoa_api_function_url.value // empty' "$tmpdir/tf-outputs.json" 2>/dev/null || true)
             zoa_deployment_name=$(jq -r '.deployment_name.value // empty' "$tmpdir/tf-outputs.json" 2>/dev/null || true)
+            browser_api_url=$(jq -r '.browser_api_invoke_url.value // empty' "$tmpdir/tf-outputs.json" 2>/dev/null || true)
         fi
         if [[ -f "$tmpdir/tf-outputs-mc.json" ]]; then
             zoa_mc_api_url=$(jq -r '.zoa_api_function_url.value // empty' "$tmpdir/tf-outputs-mc.json" 2>/dev/null || true)
         fi
         record_ready_environment \
             "$BUILD_ID" "$region" "$api_url" "$rhobs_api_url" \
-            "$zoa_rc_api_url" "$zoa_mc_api_url" "$zoa_deployment_name" "$eph_branch"
+            "$zoa_rc_api_url" "$zoa_mc_api_url" "$zoa_deployment_name" "$eph_branch" \
+            "$browser_api_url"
         echo "Environment $BUILD_ID provisioning resumed successfully."
     else
         update_state "$BUILD_ID" "provisioning-failed"
@@ -933,11 +940,12 @@ cmd_shell() {
         "No ready environments found." \
         true
 
-    local api_url region zoa_rc_api_url zoa_mc_api_url
+    local api_url region zoa_rc_api_url zoa_mc_api_url browser_api_url
     api_url=$(get_field "$ENV_LINE" API_URL)
     region=$(get_field "$ENV_LINE" REGION)
     zoa_rc_api_url=$(get_field "$ENV_LINE" ZOA_RC_API_URL)
     zoa_mc_api_url=$(get_field "$ENV_LINE" ZOA_MC_API_URL)
+    browser_api_url=$(get_field "$ENV_LINE" BROWSER_API_URL)
 
     # Fetch credentials and write container config
     setup_aws_config
@@ -951,6 +959,7 @@ cmd_shell() {
         -e "AWS_DEFAULT_REGION=$region" \
         -e "AWS_REGION=$region" \
         -e "API_URL=$api_url" \
+        -e "BROWSER_API_URL=${browser_api_url:-}" \
         -e "ZOA_RC_API_URL=${zoa_rc_api_url:-}" \
         -e "ZOA_MC_API_URL=${zoa_mc_api_url:-}" \
         "$CI_IMAGE" \
@@ -959,6 +968,7 @@ cmd_shell() {
             echo "ROSA Seaplane shell"
             echo ""
             echo "API Gateway: $API_URL"
+            [[ -z "${BROWSER_API_URL:-}" ]] || echo "Browser API: $BROWSER_API_URL"
             [[ -z "${ZOA_RC_API_URL:-}" ]] || echo "ZOA API (RC): $ZOA_RC_API_URL"
             [[ -z "${ZOA_MC_API_URL:-}" ]] || echo "ZOA API (MC): $ZOA_MC_API_URL"
             echo "Region:      $AWS_DEFAULT_REGION"
