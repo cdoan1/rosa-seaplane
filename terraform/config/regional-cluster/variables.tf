@@ -135,7 +135,13 @@ variable "enable_browser_api_gateway" {
 }
 
 variable "browser_api_oidc_issuer_url" {
-  description = "OIDC issuer URL for browser console JWTs (e.g. RH SSO realm in prod, Keycloak realm in dev/test). Must serve JWKS at /.well-known/jwks.json. Required when enable_browser_api_gateway is true."
+  description = "OIDC issuer URL for browser console JWTs (e.g. RH SSO realm in prod, Keycloak realm in dev/test). Must serve JWKS at /.well-known/jwks.json unless browser_api_jwks_url is set (modern Keycloak serves it at /protocol/openid-connect/certs). Required when enable_browser_api_gateway is true."
+  type        = string
+  default     = ""
+}
+
+variable "browser_api_jwks_url" {
+  description = "Override JWKS endpoint for the browser API Gateway authorizer. Defaults to <browser_api_oidc_issuer_url>/.well-known/jwks.json; set this for issuers that serve JWKS elsewhere (e.g. Keycloak: <issuer>/protocol/openid-connect/certs)."
   type        = string
   default     = ""
 }

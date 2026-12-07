@@ -19,6 +19,7 @@
   "enable_api_custom_domain": {{ regional_cluster.enable_api_custom_domain | default(false) | tojson }},
   "enable_browser_api_gateway": {{ regional_cluster.enable_browser_api_gateway | default(false) | tojson }},
   "browser_api_oidc_issuer_url": {{ regional_cluster.browser_api_oidc_issuer_url | default("") | tojson }},
+  "browser_api_jwks_url": {{ regional_cluster.browser_api_jwks_url | default("") | tojson }},
   "browser_api_org_allowlist": {{ regional_cluster.browser_api_org_allowlist | default([]) | tojson }},
   "browser_api_org_claim": {{ regional_cluster.browser_api_org_claim | default("org_id") | tojson }},
   "browser_api_lambda_source_image": {{ regional_cluster.browser_api_lambda_source_image | default("quay.io/openshift-online/rosa-custom-authorizer") | tojson }},

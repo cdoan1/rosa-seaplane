@@ -428,6 +428,7 @@ module "custom_authorizer_gateway" {
   lambda_image_tag    = var.browser_api_lambda_image_tag
   environment         = var.environment
   oidc_issuer_url     = var.browser_api_oidc_issuer_url
+  jwks_url            = var.browser_api_jwks_url
   org_allowlist       = var.browser_api_org_allowlist
   org_claim           = var.browser_api_org_claim
   allowed_origin      = var.browser_api_allowed_origin

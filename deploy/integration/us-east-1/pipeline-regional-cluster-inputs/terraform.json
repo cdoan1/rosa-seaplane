@@ -19,6 +19,7 @@
   "enable_api_custom_domain": true,
   "enable_browser_api_gateway": false,
   "browser_api_oidc_issuer_url": "",
+  "browser_api_jwks_url": "",
   "browser_api_org_allowlist": [],
   "browser_api_org_claim": "org_id",
   "browser_api_lambda_source_image": "quay.io/openshift-online/rosa-custom-authorizer",

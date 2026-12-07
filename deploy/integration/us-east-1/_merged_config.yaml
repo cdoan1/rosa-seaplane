@@ -132,9 +132,12 @@ regional_cluster:
   # @doc regional_cluster.enable_browser_api_gateway Enable the browser API Gateway: REST API with a Lambda custom authorizer (OIDC JWT + org allowlist) for console clients. Requires browser_api_oidc_issuer_url and browser_api_org_allowlist when enabled (enforced by render.py).
   # @used-by regional_cluster.enable_browser_api_gateway pipeline-regional-cluster-inputs/terraform.json.j2
   enable_browser_api_gateway: false
-  # @doc regional_cluster.browser_api_oidc_issuer_url OIDC issuer URL for browser console JWTs (RH SSO realm in prod, Keycloak realm in dev/test). Must serve JWKS at /.well-known/jwks.json. Required when enable_browser_api_gateway is true.
+  # @doc regional_cluster.browser_api_oidc_issuer_url OIDC issuer URL for browser console JWTs (RH SSO realm in prod, Keycloak realm in dev/test). Must serve JWKS at /.well-known/jwks.json unless browser_api_jwks_url is set. Required when enable_browser_api_gateway is true.
   # @used-by regional_cluster.browser_api_oidc_issuer_url pipeline-regional-cluster-inputs/terraform.json.j2
   browser_api_oidc_issuer_url: ""
+  # @doc regional_cluster.browser_api_jwks_url Override JWKS endpoint for the browser API Gateway authorizer. Defaults to <browser_api_oidc_issuer_url>/.well-known/jwks.json; set for issuers serving JWKS elsewhere (e.g. Keycloak: <issuer>/protocol/openid-connect/certs).
+  # @used-by regional_cluster.browser_api_jwks_url pipeline-regional-cluster-inputs/terraform.json.j2
+  browser_api_jwks_url: ""
   # @doc regional_cluster.browser_api_org_allowlist Org IDs allowed through the browser API Gateway. Required when enable_browser_api_gateway is true.
   # @used-by regional_cluster.browser_api_org_allowlist pipeline-regional-cluster-inputs/terraform.json.j2
   browser_api_org_allowlist: []
