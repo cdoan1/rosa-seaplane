@@ -21,9 +21,9 @@ seaplane-api:
   app:
     name: platform-api
     image:
-      registry: ""
+      registry: "quay.io"
       repository: rosa-seaplane-api
-      tag: "cfad0c9df119388d3413fb8e2659c22c68c06c18@sha256:1de6887f692cd5598ae100f14d2db77dac52c0ebfdfd4b73ca934cf5e2730a65"
+      tag: "latest"
       pullPolicy: Always
 
     # Application arguments

@@ -5,9 +5,9 @@ seaplane-operator:
   replicaCount: 2
 
   image:
-    registry: ""
-    repository: rosa-seaplane-operator
-    tag: "5faf787ba7fa3f84d60d7faf74d74e4eedf43768@sha256:5da00742bf29d9e0db092df1b4a7f31679f202a24d82673c06de3e25223d9e62"
+    registry: "quay.io"
+    repository: cdoan0
+    tag: "latest"
     pullPolicy: Always
 
   awsRegion: ""
