@@ -6,7 +6,7 @@ seaplane-operator:
 
   image:
     registry: "quay.io"
-    repository: cdoan0
+    repository: cdoan0/rosa-seaplane-operator
     tag: "latest"
     pullPolicy: Always
 

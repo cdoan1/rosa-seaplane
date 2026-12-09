@@ -22,7 +22,7 @@ seaplane-api:
     name: platform-api
     image:
       registry: "quay.io"
-      repository: rosa-seaplane-api
+      repository: cdoan0/rosa-seaplane-api
       tag: "latest"
       pullPolicy: Always
 
